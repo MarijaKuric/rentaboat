@@ -1,0 +1,79 @@
+const express = require('express');
+const path = require('path');
+const app = express();
+const port = 3000;
+
+app.use(express.json());
+
+// Root endpoint
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Pokretanje servera
+app.listen(port, () => {
+  console.log(`Server sluša na http://localhost:${port}`);
+});
+
+let boats = [
+    {
+    "id": 1,
+    "naziv": "Neverin",
+    "tip": "Jedrilica",
+    "duljina": 12,
+    "cijenaPoDanu": 250,
+    "motor_hp": 50
+    },
+    {
+    "id": 2,
+    "naziv": "Wave Rider",
+    "tip": "Motorni brod",
+    "duljina": 7,
+    "cijenaPoDanu": 200,
+    "motor_hp": 150
+    },
+    {
+    "id": 3,
+    "naziv": "Fisherman Bellingardo",
+    "tip": "Motorni brod",
+    "duljina": 5,
+    "cijenaPoDanu": 100,
+    "motor_hp": 70
+    }
+];
+
+// 2.1 GET all boats
+app.get('/boats', (req, res) => {
+    if (boats.length === 0) {
+        res.status(404).send('Nema dostupnih brodova');
+    } else {
+        res.status(200).json(boats);
+    }
+});
+
+// 2.2 GET boat by name
+app.get('/boats/name/:naziv', (req, res) => {
+    const naziv = req.params.naziv;
+    const boat = boats.find(b => b.naziv.toLowerCase() === naziv.toLowerCase());
+    if (boat) {
+        res.status(200).json(boat);
+    } else {
+        res.status(404).send('Brod nije pronađen');
+    }
+});
+
+// 2.3 POST new boat
+app.post('/boats', (req, res) => {
+    const newBoat = req.body;
+
+    const exist = boats.find(b => b.naziv.toLowerCase() === newBoat.naziv.toLowerCase());
+    if (exist) {
+        return res.status(409).send('Brod s tim nazivom već postoji');
+    }
+
+    const newId = boats.length > 0 ? boats[boats.length - 1].id + 1 : 1;
+    newBoat.id = newId;
+
+    boats.push(newBoat);
+    res.status(201).json(newBoat);
+});
